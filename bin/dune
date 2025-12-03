@@ -1,0 +1,4 @@
+(executable
+ (public_name demo_parser)
+ (name main)
+ (libraries demo_parser pbrt))

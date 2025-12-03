@@ -1,0 +1,4 @@
+(library
+ (name demo_parser)
+ (libraries pbrt)
+ (wrapped false))
