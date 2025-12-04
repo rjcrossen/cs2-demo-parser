@@ -1,4 +1,5 @@
 open Parser
+open Snappy
 
 (* CS2 Demo File Format:
    Bytes 0-7:   "PBDEMS2\0" signature
@@ -63,6 +64,10 @@ let () =
     *)
 
   (* Parse all commands *)
+
+  let compressed_count = ref 0 in
+  let command_count = ref 0 in
+
   let rec parse_command pos =
     let (cmd_raw, ptr1) = read_varint_from_string content pos in
     let (tick, ptr2) = read_varint_from_string content ptr1 in
@@ -77,11 +82,28 @@ let () =
     Printf.printf "  Compressed: %b\n" is_compressed;
     Printf.printf "  Size: %d bytes\n" size;
 
+    incr command_count;
+    if is_compressed then incr compressed_count;
+
     match cmd_type with
     | 0 -> 
-        Printf.printf "Reached DEM_Stop\n"
+      Printf.printf "Reached DEM_Stop after %d commands\n" !command_count;
+      Printf.printf "Compressed messages: %d\n" !compressed_count;
     | _ ->
-        parse_command (ptr3 + size)
+      let message_string = String.sub content ptr3 size in
+      let decompressed_string = 
+        if is_compressed then
+          let message_bytes = Bytes.of_string message_string in
+          let decompressed_bytes = uncompress message_bytes in
+          Printf.printf "  Decompressed: %d -> %d bytes\n" size (Bytes.length decompressed_bytes);
+          String.of_bytes decompressed_bytes
+        else
+          message_string
+      in
+      if String.length decompressed_string > 0 then begin
+        let _message = decode_command cmd_type (Bytes.of_string decompressed_string) in
+        ()
+      end;
+      parse_command (ptr3 + size)
   in
   parse_command header_size
-  

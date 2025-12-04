@@ -1,4 +1,4 @@
 (library
  (name demo_parser)
- (libraries pbrt)
+ (libraries pbrt ctypes ctypes.foreign)
  (wrapped false))

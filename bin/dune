@@ -1,4 +1,10 @@
 (executable
  (public_name demo_parser)
  (name main)
- (libraries demo_parser pbrt))
+ (libraries demo_parser pbrt ctypes ctypes.foreign))
+
+(env
+ (dev
+  (flags (:standard -cclib -L/opt/homebrew/lib -cclib -lsnappy)))
+ (release
+  (flags (:standard -cclib -L/opt/homebrew/lib -cclib -lsnappy))))
